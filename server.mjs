@@ -11,9 +11,34 @@ const template = await readFile(new URL('./dist/client/index.html', import.meta.
 if (onVercel) app.set('trust proxy', 1)
 
 const assets = express.Router()
+const clientDir = fileURLToPath(new URL('./dist/client/', import.meta.url))
+
+function sendAsset(directory, lifetime, immutable = false) {
+  const cache = 'public, max-age=' + lifetime + ', s-maxage=' + lifetime + (immutable ? ', immutable' : '')
+  return (req, res, next) => {
+    const name = req.params.name
+    if (!/^[a-z0-9_-]+(?:\.[a-z0-9_-]+)+$/i.test(name)) {
+      res.set('Cache-Control', 'no-store').sendStatus(404)
+      return
+    }
+    res.sendFile(name, {
+      root: clientDir + directory,
+      headers: { 'Cache-Control': cache },
+    }, (error) => {
+      if (!error) return
+      if (error.status === 404 && !res.headersSent) {
+        res.set('Cache-Control', 'no-store').sendStatus(404)
+        return
+      }
+      next(error)
+    })
+  }
+}
+
+// The files in the function bundle also serve requests that miss Vercel's static output.
+assets.get('/assets/:name', sendAsset('assets', 31536000, true))
+assets.get('/images/:name', sendAsset('images', 3600))
 if (!onVercel) {
-  const clientDir = fileURLToPath(new URL('./dist/client/', import.meta.url))
-  assets.use('/assets', express.static(clientDir + 'assets', { immutable: true, maxAge: '1y' }))
   assets.use(express.static(clientDir, { index: false, maxAge: '1h' }))
 }
 

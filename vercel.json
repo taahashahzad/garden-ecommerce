@@ -5,18 +5,7 @@
   "outputDirectory": null,
   "functions": {
     "server.mjs": {
-      "includeFiles": "dist/{client/index.html,server/**}"
+      "includeFiles": "dist/{client,server}/**"
     }
-  },
-  "headers": [
-    {
-      "source": "/assets/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
-        }
-      ]
-    }
-  ]
+  }
 }

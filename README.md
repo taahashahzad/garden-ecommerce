@@ -43,7 +43,7 @@ npm start
 
 ### Vercel
 
-Import the repository and use the folder that contains `package.json` and `vercel.json` as the **Root Directory**. The repository configuration selects Express, builds the Vite client and SSR renderer with `npm run build:vercel`, and publishes the generated client assets through Vercel's CDN. Leave **Output Directory** at its default.
+Import the repository and use the folder that contains `package.json` and `vercel.json` as the **Root Directory**. The repository configuration selects Express and packages the Vite client assets with the SSR renderer. The function serves compiled CSS and JavaScript from `/assets/` with immutable caching. Leave **Output Directory** at its default.
 
 Add `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_SITE_URL` in the project's **Environment Variables** for Production and any enabled Preview deployments. Use the public Supabase key and the canonical HTTPS store URL. Add the production `/account` and `/account/reset` callback URLs in Supabase Auth. Push the updated repository to the connected branch to create a fresh deployment, then open the new deployment URL.
 
