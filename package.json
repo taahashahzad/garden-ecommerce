@@ -3,10 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node server.mjs",
+    "dev": "node scripts/serve.mjs",
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && vite build --outDir dist/client && vite build --ssr src/entry-server.tsx --outDir dist/server",
-    "start": "node server.mjs --production",
+    "build:vercel": "npm run build && node scripts/vercel-assets.mjs",
+    "start": "node scripts/serve.mjs --production",
     "test": "node --test tests"
   },
   "engines": {

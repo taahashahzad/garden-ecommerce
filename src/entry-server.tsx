@@ -7,6 +7,8 @@ import { escapeHTML,renderHead,safeJSON } from './seo'
 import { media,publicDb,unwrap } from './lib'
 
 export {loadPage}
+export {configured} from './lib'
+export const siteUrl = import.meta.env.VITE_SITE_URL
 export async function render(url:string,origin:string) {
   const data=await loadPage(url)
   const View=await loadView(data.kind)

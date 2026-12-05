@@ -41,6 +41,14 @@ npm start
 
 ## Deploy and index
 
+### Vercel
+
+Import the repository and use the folder that contains `package.json` and `vercel.json` as the **Root Directory**. The repository configuration selects Express, builds the Vite client and SSR renderer with `npm run build:vercel`, and publishes the generated client assets through Vercel's CDN. Leave **Output Directory** at its default.
+
+Add `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_SITE_URL` in the project's **Environment Variables** for Production and any enabled Preview deployments. Use the public Supabase key and the canonical HTTPS store URL. Add the production `/account` and `/account/reset` callback URLs in Supabase Auth. Push the updated repository to the connected branch to create a fresh deployment, then open the new deployment URL.
+
+### Other Node hosts
+
 Deploy to a Node-capable host with the project files, built output, and dependencies. Run npm ci, npm run build, and npm start. The build compiles the public Vite environment values into the client and server bundles. Set VITE_SITE_URL to the canonical HTTPS origin before building. The server binds to PORT or 5173. Put it behind your host’s HTTPS proxy.
 
 The Node server renders catalog and journal HTML for each request using public Supabase access. It returns route-specific metadata, JSON-LD, canonical URLs, and proper 404 responses. New publications and active products become available without another deployment. The same server serves /sitemap.xml and /robots.txt. Configure Google Search Console with the canonical host, optionally set VITE_GOOGLE_SITE_VERIFICATION, and submit /sitemap.xml. For GA4, set VITE_GA_MEASUREMENT_ID to your public G- identifier. Merchant Center can use the merchant feed at /merchant.xml once the store and its products are configured. Set the Pakistan shipping and returns policies in Merchant Center using the store’s actual terms.

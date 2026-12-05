@@ -49,7 +49,7 @@ before(async()=>{
   const localPort=temporary.address().port
   await new Promise(resolve=>temporary.close(resolve))
   base='http://127.0.0.1:'+localPort
-  child=spawn(process.execPath,['server.mjs'],{
+  child=spawn(process.execPath,['scripts/serve.mjs'],{
     env:{...process.env,PORT:String(localPort),HOST:'127.0.0.1',
       VITE_SUPABASE_URL:'http://127.0.0.1:'+mock.address().port,
       VITE_SUPABASE_ANON_KEY:'ssr-test-public-key',VITE_SITE_URL:'https://garden.example.test'},
@@ -57,7 +57,7 @@ before(async()=>{
   })
   child.stdout.on('data',chunk=>{output+=chunk})
   child.stderr.on('data',chunk=>{output+=chunk})
-  for(let i=0;i<60;i++){
+  for(let i=0;i<200;i++){
     if(output.includes('listening on'))return
     if(child.exitCode!==null)break
     await new Promise(resolve=>setTimeout(resolve,100))
@@ -101,5 +101,14 @@ test('sitemap, merchant feed, robots, and missing pages use the configured host'
   }
   assert.match(await robots.text(),/Sitemap: https:\/\/garden.example.test\/sitemap.xml/)
   assert.match(await feed.text(),/<g:sale_price>1000\.00 PKR<\/g:sale_price>/)
+})
+
+test('the page endpoint accepts encoded storefront URLs and rejects invalid paths',async()=>{
+  const page=await fetch(base+'/_page?url='+encodeURIComponent('/product/'+product.slug))
+  assert.equal(page.status,200)
+  assert.equal(page.headers.get('cache-control'),'no-store')
+  assert.equal((await page.json()).product.name,product.name)
+  const invalid=await fetch(base+'/_page?url='+encodeURIComponent('//garden.example.test'))
+  assert.equal(invalid.status,400)
 })
 
